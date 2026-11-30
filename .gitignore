@@ -3,6 +3,9 @@ cache/
 out/
 node_modules/
 
+# libraries
+lib/
+
 # Commonly ignored directories
 .logs/
 .ignore/
