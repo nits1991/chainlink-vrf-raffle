@@ -1,0 +1,56 @@
+[profile.default]
+
+# --- Folder layout ---
+# Where your contracts live. Foundry expects this.
+# If you change this later, all your imports break.
+src = "src"
+
+# Where compiled output goes. `out/` is like `build/` in other tools.
+# Keep it in .gitignore, you don't commit compiled files.
+out = "out"
+
+# Where dependencies live. `forge install` puts everything here.
+# e.g. lib/forge-std, lib/chainlink-evm
+libs = ["lib"]
+
+# --- Compiler version ---
+# Lock the compiler. NEVER leave this floating.
+# Why from Day 1? If you compile with 0.8.24 today and 0.8.30 tomorrow,
+# you get different bytecode, different contract address, tests break.
+# 0.8.24 is safe for Chainlink VRF v2.5 + OpenZeppelin v5 + custom errors.
+solc = "0.8.24"
+
+# --- Optimizer ---
+# Turn on the optimizer. It makes your contract cheaper to run.
+# Without this, your Raffle will cost more gas for every enterRaffle() call.
+optimizer = true
+
+# How many times you expect the contract to be called.
+# Trade-off:
+# Low number (200) = cheaper to DEPLOY, slightly more expensive to USE
+# High number (10000) = expensive to DEPLOY, cheaper to USE
+# Raffle is deployed once, called a few times per round, so 200 is perfect.
+# If this was a DEX called 1M times a day, we'd use 10000.
+# Set it Day 1, because changing it later changes bytecode + gas snapshots.
+optimizer_runs = 200
+
+# --- File permissions ---
+# Foundry blocks scripts from reading files by default, for security.
+# This explicitly allows reading ./broadcast folder.
+# You need this if you ever read a previous deployment from broadcast/
+# e.g. old DevOpsTools code, or vm.readFile("broadcast/...")
+# Even with your env-var approach, keep it - it's harmless and saves
+# you the "path broadcast is not allowed" error later.
+fs_permissions = [{ access = "read", path = "./broadcast" }]
+
+# --- RPC endpoints ---
+# Named shortcuts for networks. Lets you write --rpc-url sepolia
+# instead of pasting the full URL every time in forge commands.
+# ${SEPOLIA_RPC_URL} means: read it from your .env file.
+# Why from Day 1? You never hardcode an RPC URL with an API key in code.
+# If your API key leaks, you just change .env, not your code.
+[rpc_endpoints]
+sepolia = "${SEPOLIA_RPC_URL}"
+mainnet = "${MAINNET_RPC_URL}"
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
