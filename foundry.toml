@@ -17,8 +17,7 @@ libs = ["lib"]
 # Lock the compiler. NEVER leave this floating.
 # Why from Day 1? If you compile with 0.8.24 today and 0.8.30 tomorrow,
 # you get different bytecode, different contract address, tests break.
-# 0.8.24 is safe for Chainlink VRF v2.5 + OpenZeppelin v5 + custom errors.
-solc = "0.8.24"
+solc = "0.8.19"
 
 # --- Optimizer ---
 # Turn on the optimizer. It makes your contract cheaper to run.
@@ -42,6 +41,13 @@ optimizer_runs = 200
 # Even with your env-var approach, keep it - it's harmless and saves
 # you the "path broadcast is not allowed" error later.
 fs_permissions = [{ access = "read", path = "./broadcast" }]
+
+# --- Remappings ---
+# Tell Foundry where @chainlink/... and forge-std/... actually live in lib/
+remappings = [
+    "@chainlink/contracts/=lib/smartcontractkit/chainlink-evm/contracts/",
+    "forge-std/=lib/forge-std/src/",
+]
 
 # --- RPC endpoints ---
 # Named shortcuts for networks. Lets you write --rpc-url sepolia
