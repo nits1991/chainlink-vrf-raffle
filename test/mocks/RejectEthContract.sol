@@ -10,6 +10,6 @@ contract RejectEthContract {
     function getBalance() external view returns (uint256) {
         return address(this).balance;
     }
-    
+
     // No receive() or fallback() = reverts on .call{value: ...}("")
 }

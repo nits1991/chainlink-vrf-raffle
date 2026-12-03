@@ -43,24 +43,34 @@ contract HelperConfig is Script, CodeConstants {
 
     constructor() {
         networkConfigs[SEPOLIA_CHAIN_ID] = getSepoliaEthConfig();
-        networkConfigs[LOCAL_CHAIN_ID] = getorCreateAnvilEthConfig();
+        //networkConfigs[LOCAL_CHAIN_ID] = getorCreateAnvilEthConfig();
     }
 
-    function getConfigByChainId(uint256 chainId) public view returns (NetworkConfig memory) {
-        // check for invalid chain id and revert
-        if (networkConfigs[chainId].entranceFee == 0) {
-            // check if chain id is valid
-            revert HelperConfig__InvalidChainId(chainId);
-            // } else if (chainId == LOCAL_CHAIN_ID) {
-            //     // check if chain id is local
-            //     return getorCreateAnvilEthConfig();
-        } else {
-            // return network config for other chain ids
+    // function getConfigByChainId(uint256 chainId) public view returns (NetworkConfig memory) {
+    //     // check for invalid chain id and revert
+    //     if (networkConfigs[chainId].entranceFee == 0) {
+    //         // check if chain id is valid
+    //         revert HelperConfig__InvalidChainId(chainId);
+    //         // } else if (chainId == LOCAL_CHAIN_ID) {
+    //         //     // check if chain id is local
+    //         //     return getorCreateAnvilEthConfig();
+    //     } else {
+    //         // return network config for other chain ids
+    //         return networkConfigs[chainId];
+    //     }
+    // }
+
+    function getConfigByChainId(uint256 chainId) public returns (NetworkConfig memory) {
+        if (networkConfigs[chainId].vrfCoordinator != address(0)) {
             return networkConfigs[chainId];
+        } else if (chainId == LOCAL_CHAIN_ID) {
+            return getorCreateAnvilEthConfig();
+        } else {
+            revert HelperConfig__InvalidChainId(chainId);
         }
     }
 
-    function getConfig() public view returns (NetworkConfig memory) {
+    function getConfig() public returns (NetworkConfig memory) {
         return getConfigByChainId(block.chainid);
     }
 

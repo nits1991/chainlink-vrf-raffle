@@ -1,169 +1,161 @@
-# Foundry Smart Contract Lottery
+# Chainlink VRF Raffle
 
-> First commit: Project setup only. Lottery logic coming soon.
-> This README covers how to set up the project, use the Makefile, and manage `.env`.
+A smart-contract raffle built with Solidity and Foundry. Participants enter by paying an ETH fee. When the configured interval has passed, an Automation-compatible upkeep check allows a draw to start. Chainlink VRF v2.5 provides verifiable randomness to select the winner.
+
+> **Project status:** Educational portfolio project. The test suite uses a local VRF coordinator mock. Sepolia deployment requires your own RPC endpoint, funded VRF subscription, and deployment account.
+
+## Raffle lifecycle
+
+1. **Enter:** A participant calls `enterRaffle` and pays at least the configured entrance fee.
+2. **Check:** `checkUpKeep` reports whether enough time has passed, the raffle is open, and it has players and a balance.
+3. **Request randomness:** `performUpkeep` changes the raffle state to `CALCULATING` and requests a random word from Chainlink VRF.
+4. **Select and pay:** The VRF callback selects a winner, transfers the prize, clears the player list, and starts the next round.
+
+The raffle has two states: `OPEN` and `CALCULATING`. Entries are accepted only while the raffle is open.
+
+## Technology
+
+- Solidity `0.8.19`
+- [Foundry](https://book.getfoundry.sh/)
+- Chainlink VRF v2.5
+- Chainlink Automation-compatible upkeep checks
+- Unit, edge-case, fuzz, invariant, and integration tests
+
+## Repository structure
+
+```text
+src/                  Raffle contract
+script/               Deployment, network config, and VRF subscription scripts
+test/unit/            Unit and edge-case tests
+test/fuzz/            Fuzz and invariant tests
+test/integration/     Integration tests
+test/mocks/           Test-only mocks
+lib/                  Solidity dependencies
+foundry.toml          Compiler settings and dependency remappings
+Makefile              Build, test, and deployment shortcuts
+```
 
 ## Prerequisites
 
-You need these installed before you start:
+Install:
 
-- [git](https://git-scm.com/) — check with `git --version`
-- [Foundry](https://book.getfoundry.sh/getting-started/installation) — check with `forge --version`, `cast --version`, `anvil --version`
-- [make](https://www.gnu.org/software/make/) — check with `make --version`
-  - macOS: already installed with Xcode tools
-  - Linux: `sudo apt install make`
+- [Git](https://git-scm.com/)
+- [Foundry](https://book.getfoundry.sh/getting-started/installation)
+- `make` (optional, for Makefile shortcuts)
 
-## Quickstart - New Project Setup
-
-### 1. Create the project
+Confirm the tools are available:
 
 ```bash
-forge init
-# If folder is not empty:
-forge init --force
+git --version
+forge --version
+cast --version
+anvil --version
+make --version
 ```
 
-### 2. Set up `foundry.toml`
-
-`foundry.toml` is already in this repo. It locks:
-
-- `src = "src"`, `out = "out"`, `libs = ["lib"]`
-- `solc = "0.8.19"` — locked compiler, never floating
-- `optimizer = true`, `optimizer_runs = 200`
-- `fs_permissions` for reading `broadcast/`
-- `[rpc_endpoints]` for `sepolia` and `mainnet` from `.env`
-
-Do not change it after Day 1 — changing `solc` or `optimizer_runs` changes bytecode and gas snapshots.
-
-### 3. Set up `.env` and `.env.example`
+## Clone and install dependencies
 
 ```bash
-cp .env.example .env
-# Now open .env and fill in your real values
-```
+git clone <your-github-repository-url>
+cd <repository-directory>
 
-| File           | What it is                                                      | On GitHub?     |
-| :------------- | :-------------------------------------------------------------- | :------------- |
-| `.env`         | Your real secrets — RPC URL with API key, your sender address   | No, ignored    |
-| `.env.example` | Template with fake placeholders — shows what variables you need | Yes, committed |
-
-`.gitignore` has:
-
-```gitignore
-.env
-!.env.example
-```
-
-`!` means exception — ignore `.env`, but do NOT ignore `.env.example`.
-
-### 4. Set up keystores (no raw private keys)
-
-```bash
-# Anvil (local, test only)
-cast wallet import anvilDefaultKey0 --interactive
-
-# Sepolia (testnet)
-cast wallet import my-sepolia --interactive
-
-# Mainnet (real funds, separate key)
-cast wallet import my-mainnet --interactive
-```
-
-Check what you have:
-
-```bash
-cast wallet list
-```
-
-We never use `--private-key` in commands or files. We use `--account <keystore-name>` + `--sender <address>`. Foundry will prompt for your keystore password.
-
-### 5. Install dependencies
-
-```bash
 make install
-# or
-forge install foundry-rs/forge-std@v1.9.2 --no-commit
-forge install smartcontractkit/chainlink-evm@contracts-v2.0.0 --no-commit
 ```
 
-All dependencies are pinned to a version/tag. Never install `latest`.
-
-## What does the Makefile do?
-
-The Makefile is a shortcut for long `forge` commands. You write the long flags once in the Makefile, then type a short command.
-
-**Zero hardcode rule:** The Makefile has no values in it. Everything comes from `.env` — contract name, deploy script, RPC URLs, chain IDs, accounts, gas multiplier. To reuse this Makefile in another project, you only change `.env`, never the Makefile.
-
-### Most used commands
+The Makefile installs the pinned Forge Standard Library, Chainlink, OpenZeppelin, and Foundry DevOps dependencies. Install Solmate v6 separately:
 
 ```bash
-make help           # List all commands
-make anvil          # Start local Anvil node (terminal 1)
-make build          # Compile: forge build
-make test           # Run tests: forge test -vv
-make test-fork      # Run tests on Sepolia fork
-make deploy-anvil   # Deploy to Anvil (safe, default)
-make deploy-sepolia # Deploy to Sepolia (with --verify --slow)
-make interact       # Run Interactions script on Anvil
-make interact-sepolia # Run Interactions script on Sepolia
-make coverage       # Test coverage
-make snapshot       # Gas snapshot
-make format         # Format code: forge fmt
+git clone --depth 1 --branch v6 https://github.com/transmissions11/solmate lib/solmate
 ```
 
-### Daily workflow
+The `@solmate/` remapping is configured in `foundry.toml`.
+
+## Build and test
+
+Compile the contracts:
 
 ```bash
-# Terminal 1
+forge build
+```
+
+Run the full test suite:
+
+```bash
+forge test -vv
+```
+
+Run a specific test by name:
+
+```bash
+forge test --match-test testName -vvvv
+```
+
+Useful additional checks:
+
+```bash
+forge fmt --check
+forge coverage
+forge snapshot
+```
+
+Tests deploy a local VRF coordinator mock, so building and running the test suite do not require a live RPC endpoint, a real wallet, or a funded live VRF subscription.
+
+The test suite includes:
+
+- Unit tests for raffle entry, upkeep, state changes, and winner selection
+- Edge cases such as insufficient entry fees, invalid upkeep, and failed ETH transfers
+- Fuzz tests for different player counts, timing, and random values
+- Invariant tests for valid raffle state and balance properties
+- Integration tests for multi-step raffle behavior
+
+## Local Anvil workflow
+
+Start a local Anvil node in one terminal:
+
+```bash
 make anvil
+```
 
-# Terminal 2
+In another terminal:
+
+```bash
 make build
 make test
+```
+
+Local deployment and interaction targets require the Anvil account, sender, RPC URL, chain ID, contract name, and script paths referenced in the Makefile to be configured in `.env`.
+
+```bash
 make deploy-anvil
 make interact
 ```
 
-For Sepolia:
+Use `make help` to list the Makefile targets.
+
+## Optional: Sepolia deployment
+
+Sepolia deployment is optional. It requires:
+
+- A Sepolia RPC endpoint
+- A Foundry keystore account and matching sender address
+- An Etherscan API key for verification
+- A funded Chainlink VRF v2.5 subscription with the raffle configured as a consumer
+
+The Sepolia coordinator, gas lane, LINK token, deployer address, and subscription ID are configured in `script/HelperConfig.s.sol`. Verify that these values correspond to your intended account and subscription before broadcasting.
+
+The Makefile expects its Sepolia settings (including RPC URL, account, sender, chain ID, Etherscan key, and gas multiplier) in `.env`. Review the target arguments before running:
 
 ```bash
+make deploy-sepolia-dryRun
 make deploy-sepolia
-make interact-sepolia
 ```
 
-`make deploy` defaults to Anvil, so you can't accidentally deploy to Sepolia.
+Never store private keys or keystore passwords in `.env`, source files, or shell history. Use a Foundry keystore and a dedicated testnet account. Do not commit real environment files or RPC URLs containing API keys.
 
-## Project Structure
+## Continuous integration
 
-```
-src/              # Contracts, e.g. Raffle.sol
-script/           # Deploy + Interactions + HelperConfig
-test/             # Unit + Integration tests
-lib/              # Dependencies (forge-std, chainlink-evm)
-foundry.toml      # Compiler + optimizer + RPC endpoints
-Makefile          # Shortcuts, zero hardcode
-.env              # Your real config (ignored, never commit)
-.env.example      # Template config (committed)
-```
+GitHub Actions checks formatting, builds the project, and runs the Foundry test suite on pushes and pull requests.
 
-## Security Checklist
+## License
 
-- Never `--private-key 0x...` in command or file
-- Never `--unlocked` on Sepolia / Mainnet
-- Never put password in command, let Foundry prompt
-- Never reuse Anvil key on Sepolia / Mainnet
-- Always `--chain`, always `--account`, always `--sender`
-- Always check `.gitignore` has `.env` before first `git add .`
-
-## About This Project (TODO)
-
-Lottery / Raffle contract using Chainlink VRF for randomness and Chainlink Automation for time-based draws. Details to be added after `Raffle.sol` is implemented.
-
-```
-
-```
-
-## Tests
-
-1. Write Deploy Scripts, so we can reuse
-2. Write Tests, local chain, local forked anvil, local forked testnet, local forked mainnet
+This project is intended to be open source and reusable. It is released under the MIT License, allowing anyone to use, modify, and distribute it, subject to the license terms. See the [`LICENSE`](LICENSE) file.

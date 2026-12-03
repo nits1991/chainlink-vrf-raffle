@@ -265,5 +265,3 @@ contract Raffle is VRFConsumerBaseV2Plus {
         return s_recentWinner;
     }
 }
-
-// 0x353cf49badd07ae24dddff73902c46051ced7fd4 ChainLink subscription admin address

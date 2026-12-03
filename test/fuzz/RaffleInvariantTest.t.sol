@@ -39,7 +39,10 @@ contract RaffleInvariantHandler is Test {
             raffle.performUpkeep("");
             Vm.Log[] memory logs = vm.getRecordedLogs();
             for (uint256 i = 0; i < logs.length; i++) {
-                if (logs[i].emitter == address(raffle) && logs[i].topics[0] == keccak256("RequestedRandomWords(uint256)")) {
+                if (
+                    logs[i].emitter == address(raffle)
+                        && logs[i].topics[0] == keccak256("RequestedRandomWords(uint256)")
+                ) {
                     lastRequestId = abi.decode(logs[i].data, (uint256));
                 }
             }
