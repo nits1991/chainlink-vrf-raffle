@@ -56,8 +56,8 @@ make --version
 ## Clone and install dependencies
 
 ```bash
-git clone <your-github-repository-url>
-cd <repository-directory>
+git clone https://github.com/nits1991/chainlink-vrf-raffle.git
+cd chainlink-vrf-raffle
 
 make install
 ```
