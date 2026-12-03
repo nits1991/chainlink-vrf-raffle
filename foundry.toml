@@ -40,15 +40,23 @@ optimizer_runs = 200
 # e.g. old DevOpsTools code, or vm.readFile("broadcast/...")
 # Even with your env-var approach, keep it - it's harmless and saves
 # you the "path broadcast is not allowed" error later.
-fs_permissions = [{ access = "read", path = "./broadcast" }]
+fs_permissions = [
+    { access = "read", path = "./broadcast" },
+    { access = "read", path = "./reports" },
+]
 
 # --- Remappings ---
 # Tell Foundry where @chainlink/... and forge-std/... actually live in lib/
 remappings = [
     "@chainlink/contracts/=lib/chainlink-evm/contracts/",
     "forge-std/=lib/forge-std/src/",
+    "@openzeppelin/contracts@4.9.6/=lib/openzeppelin-contracts/contracts/",
+    "@solmate/=lib/solmate/src/",
+    "@foundry-devops/=lib/foundry-devops/src/",
 ]
 
+[fuzz]
+runs = 256
 # --- RPC endpoints ---
 # Named shortcuts for networks. Lets you write --rpc-url sepolia
 # instead of pasting the full URL every time in forge commands.

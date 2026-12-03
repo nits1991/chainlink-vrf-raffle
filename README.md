@@ -162,3 +162,8 @@ Lottery / Raffle contract using Chainlink VRF for randomness and Chainlink Autom
 ```
 
 ```
+
+## Tests
+
+1. Write Deploy Scripts, so we can reuse
+2. Write Tests, local chain, local forked anvil, local forked testnet, local forked mainnet

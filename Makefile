@@ -59,7 +59,8 @@ clean:; forge clean
 
 remove:; rm -rf .gitmodules && rm -rf .git/modules/* && rm -rf lib && touch .gitmodules && git add . && git commit -m "modules"
 
-install:; forge install foundry-rs/forge-std@v1.9.2 --no-commit --no-git && forge install smartcontractkit/chainlink-evm@contracts-v2.0.0 --no-commit --no-git
+install:; forge install foundry-rs/forge-std@v1.9.2 --no-commit --no-git && forge install smartcontractkit/chainlink-evm@contracts-v2.0.0 --no-commit --no-git && forge install OpenZeppelin/openzeppelin-contracts@v4.9.6 --no-commit --no-git && forge install Cyfrin/foundry-devops@0.4.0 --no-commit --no-git
+
 
 update:; forge update
 
